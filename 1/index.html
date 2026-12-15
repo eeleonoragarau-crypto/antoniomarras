@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fffce9" />
+  <style>html,body{background:#fffce9;margin:0}</style>
+  <script>
+    // Turn the official logo (red on cream) into an alpha mask, so it can be drawn in any brand colour and stays crisp when scaled.
+    (function () {
+      var img = new Image();
+      img.onload = function () {
+        var W = img.width, H = img.height, c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        var x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(img, 0, 0);
+        var d = x.getImageData(0, 0, W, H), p = d.data;
+        var bg = [p[0], p[1], p[2]], fg = [109, 30, 50];
+        var v = [fg[0] - bg[0], fg[1] - bg[1], fg[2] - bg[2]], vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+        var x0 = W, y0 = H, x1 = 0, y1 = 0;
+        for (var i = 0; i < p.length; i += 4) {
+          var a = ((p[i] - bg[0]) * v[0] + (p[i + 1] - bg[1]) * v[1] + (p[i + 2] - bg[2]) * v[2]) / vv;
+          a = Math.max(0, Math.min(1, a));
+          p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = Math.round(a * 255);
+          if (a > 0.12) { var px = (i / 4) % W, py = (i / 4 / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+        }
+        x.putImageData(d, 0, 0);
+        var pad = 2, cw = x1 - x0 + 1 + pad * 2, ch = y1 - y0 + 1 + pad * 2, S = 4;
+        var o = document.createElement('canvas'); o.width = cw * S; o.height = ch * S;
+        var ox = o.getContext('2d', { willReadFrequently: true });
+        ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+        ox.drawImage(c, x0 - pad, y0 - pad, cw, ch, 0, 0, cw * S, ch * S);
+        // tighten the upscaled edge so it reads like the printed mark, not a blurry bitmap
+        var od = ox.getImageData(0, 0, o.width, o.height), q = od.data;
+        for (var j = 3; j < q.length; j += 4) { var t = Math.max(0, Math.min(1, (q[j] / 255 - 0.28) / 0.44)); q[j] = Math.round(t * t * (3 - 2 * t) * 255); }
+        ox.putImageData(od, 0, 0);
+        var r = document.documentElement;
+        r.style.setProperty('--logo', 'url(' + o.toDataURL('image/png') + ')');
+        r.style.setProperty('--logo-ratio', String(cw / ch));
+        r.classList.add('logo-ready');
+      };
+      img.src = '/assets/brand/logo.png';
+    })();
+  </script>
+  <title>Antonio Marras — Il sogno è di tutti</title>
+  <meta name="description" content="Un'esperienza digitale esplorabile nel mondo di Antonio Marras: dallo store di Milano alle pietre e al mare di Alghero." />
+  <script type="module" crossorigin src="/assets/index-B0LGXv5J.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-XULOKmq6.css">
+</head>
+<body>
+  <canvas id="gl" tabindex="-1" aria-hidden="true"></canvas>
+
+  <!-- Persistent HUD -->
+  <div id="hud" hidden>
+    <div class="brand"><div class="logo" role="img" aria-label="Antonio Marras"></div></div>
+
+    <nav class="chapters" aria-label="Capitoli">
+      <ol id="chapterDots"></ol>
+    </nav>
+
+    <div id="caption" class="caption" role="status" aria-live="polite"></div>
+
+    <div class="dock">
+      <button id="btnGuide" class="pill" aria-pressed="false">
+        <span class="pill-icon" aria-hidden="true">◌</span>
+        <span data-i18n="guide">Passeggiata guidata</span>
+        <kbd>G</kbd>
+      </button>
+      <button id="btnSound" class="pill icon-only" aria-pressed="true" aria-label="Audio">
+        <span class="pill-icon" aria-hidden="true">♪</span>
+      </button>
+      <button id="btnSettings" class="pill icon-only" aria-haspopup="dialog" aria-label="Accessibilità e impostazioni">
+        <span class="pill-icon" aria-hidden="true">⚙︎</span>
+      </button>
+    </div>
+
+    <div id="hint" class="hint" aria-hidden="true"></div>
+    <div id="crosshair" aria-hidden="true"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" aria-hidden="true" hidden>
+    <div id="joyBase"><div id="joyKnob"></div></div>
+  </div>
+
+  <!-- Chapter card (shown during dream transitions) -->
+  <section id="chapterCard" aria-live="assertive" hidden>
+    <span class="card-num"></span>
+    <h2 class="card-title"></h2>
+    <p class="card-text"></p>
+  </section>
+
+  <!-- Loader: only the logo and a thin line -->
+  <section id="loader" role="progressbar" aria-label="Antonio Marras" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="logo" aria-hidden="true"></div>
+    <div class="load-line" aria-hidden="true"><span id="loadBar"></span></div>
+    <p id="loadError" class="load-error" role="alert" hidden></p>
+  </section>
+
+  <!-- Settings dialog -->
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog">
+      <h2 id="settingsTitle" data-i18n="a11yTitle">Accessibilità</h2>
+      <p class="settings-lede" data-i18n="a11yLede">Il sogno si adatta a te.</p>
+      <label class="toggle"><input type="checkbox" id="optVoice" /><span data-i18n="optVoice">Voce narrante</span><small data-i18n="optVoiceHint">legge ad alta voce capitoli e didascalie</small></label>
+      <label class="toggle"><input type="checkbox" id="optLarge" /><span data-i18n="optLarge">Testi grandi</span><small data-i18n="optLargeHint">didascalie più grandi e leggibili</small></label>
+      <label class="toggle"><input type="checkbox" id="optContrast" /><span data-i18n="optContrast">Alto contrasto</span><small data-i18n="optContrastHint">testi su fondo pieno</small></label>
+      <label class="toggle"><input type="checkbox" id="optCalm" /><span data-i18n="optCalm">Movimento ridotto</span><small data-i18n="optCalmHint">niente oscillazioni, transizioni più dolci</small></label>
+      <div class="lang-row"><span data-i18n="langLabel">Lingua</span><button type="button" id="btnLang" class="link" aria-label="Switch to English">English</button></div>
+      <label class="toggle"><input type="checkbox" id="optHQ" checked /><span data-i18n="optHQ">Qualità alta</span><small data-i18n="optHQHint">luce e ombre più ricche; disattiva se scatta</small></label>
+      <div class="keys">
+        <h3 data-i18n="keysTitle">Comandi</h3>
+        <dl>
+          <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd data-i18n="kForward">avanti</dd>
+          <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd data-i18n="kBack">indietro</dd>
+          <dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-i18n="kTurn">gira lo sguardo</dd>
+          <dt><kbd>A</kbd><kbd>D</kbd></dt><dd data-i18n="kStrafe">passo laterale</dd>
+          <dt><kbd>Shift</kbd></dt><dd data-i18n="kRun">passo svelto</dd>
+          <dt><kbd>G</kbd></dt><dd data-i18n="kGuide">passeggiata guidata</dd>
+          <dt><kbd>V</kbd></dt><dd data-i18n="kVoice">rileggi la didascalia</dd>
+          <dt><kbd>M</kbd></dt><dd data-i18n="kMute">audio</dd>
+        </dl>
+      </div>
+      <button class="cta small" value="close" data-i18n="close">Chiudi</button>
+    </form>
+  </dialog>
+
+  <!-- Finale -->
+  <section id="finale" hidden aria-labelledby="finaleTitle">
+    <div class="finale-inner">
+      <div class="logo finale-logo" role="img" aria-label="Antonio Marras"></div>
+      <h2 id="finaleTitle"><span data-i18n="title1">Il sogno</span><em data-i18n="title2">è di tutti</em></h2>
+      <p class="lede" data-i18n="finaleLede">Dalla soglia di Milano al mare di Alghero: un filo rosso che lega le cose, le persone, la terra.</p>
+      <div class="intro-actions">
+        <button id="btnStay" class="cta"><span class="cta-label" data-i18n="stay">Resta ancora sul bastione</span></button>
+        <button id="btnRestart" class="ghost" data-i18n="restart">Ricomincia il viaggio</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="fade" aria-hidden="true"></div>
+</body>
+</html>
