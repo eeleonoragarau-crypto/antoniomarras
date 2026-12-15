@@ -1,0 +1,8 @@
+{
+  "buildCommand": "mkdir -p out && for d in 1 2 3 4 5 6 7; do cp -R $d/. out/; done",
+  "outputDirectory": "out",
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}
