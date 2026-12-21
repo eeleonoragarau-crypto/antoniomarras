@@ -1,0 +1,24 @@
+MARRAS TEATRO · CREDITI AUDIO
+
+launeddas.mp3 · tappeto.mp3
+  Tratti da due registrazioni sul campo di balli sardi suonati con le launeddas, a Cabras (OR), agosto 2008.
+  Autore delle registrazioni: M. Lampis, per radio aporee ::: maps. Suonatori non indicati.
+  - "Ultimo Ballo"            https://archive.org/details/aporee_2519_3509   (163,4-209,4 s e 164-182 s)
+  - "Su Ballu Crabarissu"     https://archive.org/details/aporee_2517_3507   (214-246 s e 215-233 s)
+  Licenza: Creative Commons Attribuzione - Condividi allo stesso modo 3.0 (CC BY-SA 3.0)
+           https://creativecommons.org/licenses/by-sa/3.0/
+  Modifiche: taglio, livelli, riverbero e montaggio in loop (launeddas.mp3);
+             taglio, rallentamento x5,4 e montaggio in loop (tappeto.mp3).
+  I due file modificati restano sotto la stessa licenza CC BY-SA 3.0.
+
+mare.mp3
+  - "A Walk Along a Stormy Beach", Alghero, 8 maggio 2005, justin@theland... per radio aporee ::: maps
+    https://archive.org/details/aporee_12952_15176   (30-122 s)
+  - "Waves", Santa Teresa Gallura, 22 luglio 2022, oliver_schaer per radio aporee ::: maps
+    https://archive.org/details/aporee_64941_74999   (196-288 s)
+  Entrambe indicate come pubblico dominio (Public Domain Mark 1.0).
+
+Rumore bianco degli atti di Milano: generato dal codice (src/audio/AudioEngine.js), nessuna fonte esterna.
+
+NOTA. Le licenze coprono le registrazioni; i diritti dei suonatori non risultano liberati. Per la messa
+online ufficiale: musica su licenza o commissionata.
